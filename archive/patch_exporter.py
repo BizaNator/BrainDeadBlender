@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """
 Patch exporter.py to add UEFN skeleton format support.
-Run this on the brainz AI system.
+
+Set UNIRIG_EXPORTER_PATH to the UniRig exporter.py to patch. This script has
+no built-in location.
 """
 
 import os
+import sys
 
-EXPORTER_PATH = "/opt/comfyui/stable/custom_nodes/ComfyUI-UniRig/lib/unirig/src/data/exporter.py"
+EXPORTER_PATH = os.environ.get("UNIRIG_EXPORTER_PATH", "").strip()
+if not EXPORTER_PATH:
+    sys.exit("Set UNIRIG_EXPORTER_PATH to exporter.py before running this script.")
 
 # Read the original file
 with open(EXPORTER_PATH, "r") as f:

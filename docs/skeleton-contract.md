@@ -15,7 +15,7 @@ python3 tests/test_rig_contract.py
 
 `rig_contract.snapshot(armature, meshes)` and `rig_contract.compare(reference, target)` are reusable by pipeline scripts. The comparison layer has no Blender dependency. Default CLI import/export analysis clears only its disposable background scene. Keep the reference FBX untouched.
 
-Developed and exercised on the fresh codex male base, using the owner's Epic UEFN mannequin file. Negative controls move a rest bone and remove real finger weights; passing bone counts alone cannot hide either defect.
+Negative controls move a rest bone and remove real finger weights; passing bone counts alone cannot hide either defect.
 
 ## Fortnite reference named in the Content Browser
 

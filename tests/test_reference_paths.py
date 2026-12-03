@@ -56,11 +56,29 @@ class ReferencePathsTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.resolve()
 
-    def test_legacy_installation_without_manifest_keeps_device_default(self):
+    def test_unconfigured_resolver_does_not_invent_a_path(self):
         with patch.dict('os.environ', {}, clear=True):
-            fbx, contract = resolver.reference_paths(brains_root=self.root)
-        self.assertEqual(fbx.name, 'CP_Device_Mannequin_named.fbx')
-        self.assertEqual(contract.name, 'CP_Device_Mannequin_named.provenance.json')
+            with self.assertRaises(FileNotFoundError) as missing_root:
+                resolver.reference_paths(reference_root=self.root)
+            with self.assertRaises(FileNotFoundError) as missing_all:
+                resolver.reference_paths()
+        for raised in (missing_root, missing_all):
+            message = str(raised.exception)
+            self.assertIn('BDB_SKELETON_REFERENCE', message)
+            for banned in ('B:\\', '/mnt/tank', '10.15.', 'Brains'):
+                self.assertNotIn(banned, message)
+
+    def test_reference_root_manifest_resolves(self):
+        placed = self.root / resolver.MANIFEST_FILENAME
+        placed.write_text(self.manifest.read_text(encoding='utf-8'), encoding='utf-8')
+        with patch.dict('os.environ', {}, clear=True):
+            resolved = resolver.reference_paths('NATIVE_PLAYER', reference_root=self.root)
+        self.assertEqual(resolved, (self.root / 'player.fbx', self.root / 'player.contract'))
+
+    def test_env_manifest_resolves_without_a_root(self):
+        with patch.dict('os.environ', {'BDB_SKELETON_REFERENCE': str(self.manifest)}, clear=True):
+            resolved = resolver.reference_paths('NATIVE_PLAYER')
+        self.assertEqual(resolved, (self.root / 'player.fbx', self.root / 'player.contract'))
 
 
 if __name__ == '__main__':

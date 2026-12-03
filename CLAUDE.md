@@ -94,7 +94,7 @@ For correct bind pose in FBX export:
 ## File Structure
 
 ```
-BrainDeadBlender/                    # A:\Brains\Tools\BrainDeadBlender
+BrainDeadBlender/
 ├── README.md                        # User documentation
 ├── CLAUDE.md                        # This file - development notes
 ├── .gitignore
@@ -160,9 +160,7 @@ BrainDeadBlender/                    # A:\Brains\Tools\BrainDeadBlender
 
 ### Purpose
 Reusable, canonical script for ingesting any external character (Mixamo, Synty,
-H3D, etc.) onto the **UEFN_Mannequin skeleton**. Originally authored in
-`C:/GameDev/.../BigBase/UEFN_Character_Pose_and_Prepare75.blend` while writing
-the plugin; promoted here so it lives with the add-on.
+H3D, etc.) onto the **UEFN_Mannequin skeleton**. It lives with the add-on.
 
 ### Workflow
 Requires two collections in the active scene:
@@ -828,7 +826,7 @@ Blender 4.2+ extension providing UI panels and operators for mesh operations.
 
 **Symlink (recommended for development):**
 ```cmd
-mklink /D "C:\Users\USERNAME\AppData\Roaming\Blender Foundation\Blender\5.0\extensions\user_default\braindead_blender" "A:\Brains\Tools\BrainDeadBlender\braindead_blender"
+mklink /D "C:\Users\USERNAME\AppData\Roaming\Blender Foundation\Blender\5.0\extensions\user_default\braindead_blender" "C:\path\to\BrainDeadBlender\braindead_blender"
 ```
 
 ### Panels (View3D > Sidebar > BrainDead)
@@ -895,11 +893,11 @@ class BD_BlenderDecimate(io.ComfyNode):
 
 **Important architectural note (2026-06-07):** BrainDeadBlender is an open-source
 addon shared publicly on GitHub. The Face Base Pipeline scripts it drives are
-**studio-specific** — they encode our zone conventions, atlas channel layout,
-character folder paths, MediaPipe landmark groups, etc. — and DO NOT live in
-this repo. The addon loads them from `STUDIO_PIPELINE_DIR` (env var). On studio
-machines this points at a private location; forkers of this repo provide their
-own scripts at the addon-relative `scripts/face_base_pipeline/` fallback path.
+not part of this repo. They encode zone conventions, atlas channel layout,
+character folder paths, MediaPipe landmark groups, and similar project data.
+The addon loads them from `STUDIO_PIPELINE_DIR` when that directory exists.
+Otherwise it uses the addon-relative `scripts/face_base_pipeline/` fallback,
+which ships empty.
 
 The Face Base Pipeline panel (BrainDead sidebar) hosts an **Edge Mask** box
 that wraps `calibrate_faceplate_uv.py:bake_edge_mask` (loaded from
@@ -914,8 +912,7 @@ on import (OpenGL → DirectX convention). For texture UVs this is invisible;
 for the bary-encoded EdgeMask UVs it inverts the meaning of every `.y` value.
 The consuming Unreal material (`MF_BaryEdgeLines`) must apply `OneMinus(uvA.y)`
 before consuming it as `bary.y`. Do NOT compensate for the flip in the bake —
-that would break the in-Blender preview and any other consumer. See
-`DCC/Characters/Head/unreal_export/MF_BaryEdgeLines_spec.md` "V-flip pitfall".
+that would break the in-Blender preview and any other consumer.
 
 It expects the mesh to have run through `decimate_back_zone`
 (which produces the planar regions) and to be baked **before**

@@ -33,7 +33,8 @@ def main():
     parser.add_argument('--reference-fbx', required=True, type=Path)
     parser.add_argument('--reference-contract', type=Path)
     parser.add_argument('--profile', default='NATIVE_DEVICE', choices=list(convert.PROFILES))
-    parser.add_argument('--asset-name', default='COB_Male_Base')
+    parser.add_argument('--asset-name', required=True,
+                        help='Export name prefix. Letters, digits, and underscores. No default.')
     parser.add_argument('--require-fingers', action='store_true',
                         help='Full characters: reject missing weights on any of the 30 phalanges')
     parser.add_argument('--output', required=True, type=Path)

@@ -7,8 +7,8 @@ CHANNEL MAPPING:
     R (Red)   = Primary color mask   (designer customizable)
     G (Green) = Secondary color mask (designer customizable)
     B (Blue)  = Accent color mask    (designer customizable)
-    A (Alpha) = optional emissive mask (not required if Unreal MM_UEFNPoly /
-                MM_COB_VcolCPD picks which RGB region glows)
+    A (Alpha) = optional emissive mask (not required if the Unreal material
+                picks which RGB region glows)
     (0,0,0,0) = Base/Unmasked        (uses base parameter)
 
 WORKFLOW:

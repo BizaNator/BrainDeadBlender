@@ -1,7 +1,7 @@
 # Native Character Device animation bake
 
-`scripts/utils/native_device_animation_batch.py` converts the studio's full,
-88-track Fab animation FBXs into new animation FBXs for
+`scripts/utils/native_device_animation_batch.py` converts 88-track Fab
+animation FBXs into new animation FBXs for
 `/Game/Creative/Devices/Mannequin/Meshes/CP_Device_Mannequin_Skeleton`.
 It imports into a dedicated stock Unreal project, builds an explicit matched-pose
 FK retargeter, bakes new sequences, preserves authored IK helper tracks, exports,
@@ -58,15 +58,12 @@ Never overwrite a Fortnite skeleton asset, and never copy one into the project u
   uncharacterized additive export. Notifies, curves, root-motion settings and
   other UAsset-only metadata need a separate source-aware migration.
 
-On the studio NAS the references are:
-
-```
-B:\Brains\Skills\char-designer\skm_uefn_mannequin.FBX
-B:\Brains\Skills\blender\braindead-stylized-base\assets\native_reference\
-    CP_Device_Mannequin_named.fbx
-    skm_uefn_mannequin_Skeleton.refpose.json
-    CP_Device_Mannequin_Skeleton.refpose.json
-```
+Supply the reference files in the job JSON. The add-on does not ship them
+and does not assume a directory. Filenames used by the measured pilot are
+`skm_uefn_mannequin.FBX`, `CP_Device_Mannequin_named.fbx`,
+`skm_uefn_mannequin_Skeleton.refpose.json`, and
+`CP_Device_Mannequin_Skeleton.refpose.json`. Those names label the files you
+hash into the job.
 
 ## Job and execution
 
@@ -156,7 +153,7 @@ selected. Preserve the original Fab clip for comparison; do not update the nativ
 skeleton's reference pose. Verify the current Skeleton property after import.
 
 **Set `force_front_x_axis=False` explicitly in `FbxAnimSequenceImportData`.** The
-first EROS pilot importer omitted this field and inherited the editor's saved
+first pilot importer omitted this field and inherited the editor's saved
 `True` preference. The resulting native asset had a 90-degree root rotation and
 permuted local bone axes, despite the same FBX passing the lab read-back. Importing
 the identical FBX as v02 with this flag false restored the intended live poses.
