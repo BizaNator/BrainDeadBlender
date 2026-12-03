@@ -30,6 +30,14 @@ unaligned changed the pilot's wrist positions by about 22 cm. Adding 27 degrees
 to animated Euler angles is not a substitute for the measured correction across
 the complete hierarchy.
 
+## 280-bone compatibility does not waive the rest pose
+
+The 88-bone skeleton is the Character device. The 280-bone skeleton is the player skeleton. In the UEFN Content Browser the related assets are under **All > Fortnite > Characters > PlayerBasics** (`/All/Fortnite/Characters/PlayerBasics`). **M Medium Base** is the skeletal mesh. **Medium Base Skeleton** is the skeleton. The same folder also shows **F Medium Base** (Skeletal Mesh), **FN Mannequin** (Skeletal Mesh), and **FN Mannequin Skeleton** (Skeleton). Open the PlayerBasics asset and read its object path. Do not invent a `/Game` package path for Medium Base Skeleton or `FN_Medium_Base`. The device path named at the top of this doc, and the player path recorded in [native-device-target.md](native-device-target.md), stay as already recorded. They are not that object path.
+
+Compatibility of the 280-bone player skeleton with the 88-bone Character device means the player skeleton keeps the 88-bone chain and adds bones for the player and for facial animation. It does not mean the rest poses can differ. Same names with a different rest pose still need this bake or an equivalent retarget. The Fab versus Device arm-collapse measurement above stays.
+
+Never overwrite a Fortnite skeleton asset, and never copy one into the project under Fortnite's asset name. Extra bones are allowed only when every native bone keeps its name, parent, and rest transform. This note does not state a height, pose angles, or a full bone list. It does not prove engine playback. `native_runtime_verified` remains false.
+
 ## Requirements
 
 - Stock Unreal **5.7.4-51494982** was used for the measured pilot. Other versions

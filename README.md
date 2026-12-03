@@ -34,6 +34,30 @@ An interanlly used blender extension pack for Biloxi Studios designed to help wi
 - **Normal Operations** - Fix inverted normals, verify orientation
 - **UEFN Support** - Character pipeline tools for Fortnite/UEFN
 
+## UEFN skeletons
+
+In UEFN these assets are under the Content Browser path **All > Fortnite > Characters > PlayerBasics** (`/All/Fortnite/Characters/PlayerBasics`).
+
+| Content Browser name | Asset type |
+|---|---|
+| F Medium Base | Skeletal Mesh |
+| FN Mannequin | Skeletal Mesh |
+| FN Mannequin Skeleton | Skeleton |
+| M Medium Base | Skeletal Mesh |
+| Medium Base Skeleton | Skeleton |
+
+**M Medium Base** is the skeletal mesh. **Medium Base Skeleton** is the skeleton. Open the PlayerBasics asset and read its object path. Do not invent a `/Game` package path for Medium Base Skeleton or `FN_Medium_Base`.
+
+The 88-bone skeleton is the Character device. The 280-bone skeleton is the player skeleton. Compatibility of the 280-bone player skeleton with the 88-bone Character device means the player skeleton keeps the 88-bone chain and adds bones for the player and for facial animation. It does not mean the rest poses can differ. Same names with a different rest pose still need a bake or retarget. The Fab versus Device arm-collapse measurement in [docs/native-device-animation-bake.md](docs/native-device-animation-bake.md) stays.
+
+Never overwrite a Fortnite skeleton asset, and never copy one into the project under Fortnite's asset name. Extra bones are allowed only when every native bone keeps its name, parent, and rest transform. These notes do not state a height, pose angles, or a full bone list. They do not prove engine playback.
+
+Stable docs for this contract:
+
+- [docs/skeleton-contract.md](docs/skeleton-contract.md)
+- [docs/native-device-target.md](docs/native-device-target.md)
+- [docs/native-device-animation-bake.md](docs/native-device-animation-bake.md)
+
 ## Installation
 
 ### From GitHub Releases (Recommended)

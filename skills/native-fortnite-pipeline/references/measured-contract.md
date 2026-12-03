@@ -52,3 +52,23 @@ weighted bones or bones with child models. Its binary writer preserves every
 FBX property type and verifies the parsed tree before replacing the new export.
 FBX CHAR `C` and BOOL `B` are distinct in Blender's implementation; treating
 `C` as a Boolean produced an SDK-rejected diagnostic file during development.
+
+## Content Browser names
+
+In UEFN these assets are under the Content Browser path **All > Fortnite > Characters > PlayerBasics** (`/All/Fortnite/Characters/PlayerBasics`).
+
+| Content Browser name | Asset type |
+|---|---|
+| F Medium Base | Skeletal Mesh |
+| FN Mannequin | Skeletal Mesh |
+| FN Mannequin Skeleton | Skeleton |
+| M Medium Base | Skeletal Mesh |
+| Medium Base Skeleton | Skeleton |
+
+**M Medium Base** is the skeletal mesh. **Medium Base Skeleton** is the skeleton. Open the PlayerBasics asset and read its object path. Do not invent a `/Game` package path for Medium Base Skeleton or `FN_Medium_Base`.
+
+The 88-bone skeleton is the Character device. The 280-bone skeleton is the player skeleton. The package paths in the table at the top of this file stay as already recorded for those two skeletons. They are not an object path for Medium Base Skeleton, M Medium Base, or `FN_Medium_Base`. This section does not claim the September 2026 capture opened the Content Browser tiles above.
+
+Compatibility of the 280-bone player skeleton with the 88-bone Character device means the player skeleton keeps the 88-bone chain and adds bones for the player and for facial animation. It does not mean the rest poses can differ. The shared-name transform check above is the measurement for the recorded paths. Same names with a different rest pose still need a bake or retarget. The Fab versus Device arm-collapse measurement in `docs/native-device-animation-bake.md` stays.
+
+Never overwrite a Fortnite skeleton asset, and never copy one into the project under Fortnite's asset name. Extra bones are allowed only when every native bone keeps its name, parent, and rest transform. This note does not state a height, pose angles, or a full bone list. It does not prove engine playback.
