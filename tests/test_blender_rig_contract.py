@@ -1,20 +1,37 @@
-"""Actual Blender import, rest-bone corruption, weight corruption and UI lifecycle."""
+"""Actual Blender import, rest-bone corruption, weight corruption and UI lifecycle.
+
+Not part of GitHub Actions. Run inside Blender with BDB_TEST_MANNEQUIN_FBX and
+BDB_TEST_CANDIDATE_FBX. A missing fixture is not a pass.
+"""
+import os
+import sys
+from pathlib import Path
+
+def _require_file(name):
+    value = os.environ.get(name, '').strip()
+    if not value or not Path(value).is_file():
+        print('NOT RUN: set ' + name + ' to an existing local file. '
+              'This Blender integration test did not execute and is not a pass.',
+              flush=True)
+        raise SystemExit(2)
+    return Path(value)
+
 import bpy
 import importlib.util
 import json
-from pathlib import Path
-import sys
+import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('rig_contract',ROOT/'braindead_blender/rig_contract.py')
 audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
-BASE=Path('/mnt/tank/Studio/Brains/Characters/_base_models/codex_male_v01')
+MANNEQUIN=_require_file('BDB_TEST_MANNEQUIN_FBX')
+CANDIDATE=_require_file('BDB_TEST_CANDIDATE_FBX')
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath='/mnt/tank/Studio/Brains/Skills/char-designer/skm_uefn_mannequin.FBX',use_image_search=False)
+bpy.ops.import_scene.fbx(filepath=str(MANNEQUIN),use_image_search=False)
 rig=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
 reference=audit.snapshot(rig)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=str(BASE/'exports/SK_COB_Male_Base_v01.fbx'),use_image_search=False)
+bpy.ops.import_scene.fbx(filepath=str(CANDIDATE),use_image_search=False)
 rig=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
 meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
 baseline=audit.compare(reference,audit.snapshot(rig,meshes),required_weighted=audit.fingers())
@@ -40,5 +57,6 @@ rig_contract_panel.unregister()
 assert not hasattr(bpy.context.scene,'bd_rig_contract')
 report={'baseline_pass':True,'moved_bone_detected':broken['errors'],'restored_pass':True,
         'panel_register_unregister':True}
-(BASE/'review/audit_blender_test.json').write_text(json.dumps(report,indent=2))
-print('BLENDER_AUDIT_TESTS_PASS',json.dumps(report))
+report_path=Path(tempfile.mkdtemp(prefix='bdb_rig_contract_'))/'audit_blender_test.json'
+report_path.write_text(json.dumps(report,indent=2))
+print('BLENDER_AUDIT_TESTS_PASS',json.dumps(report),report_path)

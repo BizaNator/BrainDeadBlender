@@ -1,15 +1,30 @@
-"""Blender integration: full reference matrices, all morphs, frozen originals."""
+"""Blender integration: full reference matrices, all morphs, frozen originals.
+
+Not part of GitHub Actions. Run inside Blender with BDB_TEST_CHARACTER_BLEND.
+A missing fixture is not a pass.
+"""
+import os
+from pathlib import Path
+
+def _require_file(name):
+    value = os.environ.get(name, '').strip()
+    if not value or not Path(value).is_file():
+        print('NOT RUN: set ' + name + ' to an existing local file. '
+              'This Blender integration test did not execute and is not a pass.',
+              flush=True)
+        raise SystemExit(2)
+    return Path(value)
+
 import bpy
 import hashlib
 import importlib.util
 import json
 import math
-from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('target_conversion',ROOT/'braindead_blender/target_conversion.py')
 convert=importlib.util.module_from_spec(spec);spec.loader.exec_module(convert)
-BASE=Path('/mnt/tank/Studio/Brains/Characters/_base_models/codex_male_v02/COB_Male_Base_v02.blend')
+BASE=_require_file('BDB_TEST_CHARACTER_BLEND')
 bpy.ops.wm.open_mainfile(filepath=str(BASE))
 source=bpy.data.objects['root'];meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
 

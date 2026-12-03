@@ -2,7 +2,7 @@
 
 New AutoRig settings and the Fortnite Skeleton Target panel default to **Native Character Device** (`CP_Device_Mannequin_Skeleton`). Fab is an explicit legacy option. Existing saved legacy selections are retained.
 
-The measured reference FBX and its provenance default to `B:\Brains\Characters\_uefn_reference\native_contracts\codex_device_v01\` on Windows and the corresponding NAS mount on BRAINZ. Both paths are editable. Native loading validates the target asset path, FBX hash and loaded rest fingerprint.
+The measured reference FBX and its provenance are not included in the add-on. Set them in the panel, or point `BDB_SKELETON_REFERENCE` at a JSON manifest. Native loading validates the target asset path, FBX hash and loaded rest fingerprint.
 
 **Set Rest Pose** creates a new native rig and mesh copy in Export, retains the original collection as Export_BeforeNative, and transforms every shape key using existing skin weights and full rest matrices including bone roll. It does not regenerate weights. A missing or changed reference stops export.
 
@@ -12,7 +12,7 @@ The measured reference FBX and its provenance default to `B:\Brains\Characters\_
 
 Validation: the native AutoRig integration test first failed on the old Fab default, then passed real conversion/export with original data unchanged, exact root name, all 30 finger weights, morphs and Nails. Missing-reference export deliberately fails without creating a file. The core conversion test checks identity, a roll-only change, every morph coordinate, driver targets, missing weighted bones and rejected native provenance. The native candidate's fresh UE5.7 import matches all 88 engine names/order/parents within the measured contract tolerance.
 
-Runtime Device/NPC shared-animation acceptance remains separate. Archived scripts retain their legacy behavior. ComfyUI-BrainDead now exposes `BD_TargetFortniteSkeleton` to invoke the same completion CLI on a rigged FBX or blend; its full-character default requires all thirty finger weights. The prior autorig node is explicitly labeled Fab and can feed this completion step. No active ComfyUI service was reloaded. The studio skill documents pinned reproduction and the pilot evidence.
+Runtime Device/NPC shared-animation acceptance remains separate. Archived scripts retain their legacy behavior. ComfyUI-BrainDead now exposes `BD_TargetFortniteSkeleton` to invoke the same completion CLI on a rigged FBX or blend; its full-character default requires all thirty finger weights. The prior autorig node is explicitly labeled Fab and can feed this completion step. No active ComfyUI service was reloaded. The native Fortnite pipeline skill documents capture, comparison, and the pilot evidence.
 
 ## Content Browser: PlayerBasics
 
@@ -49,15 +49,14 @@ the Player's non-unit unweighted physics leaf scale. Ordinary FBX export does
 not provide that guarantee. All source meshes remain available.
 
 The reference must be supplied by the user and identified by its source asset
-path and SHA256; game assets are not included in the extension. Studio defaults
-read `Characters/_uefn_reference/skeleton_reference_v1.json` (override with
-`BDB_SKELETON_REFERENCE`). Its `authoring_derivatives` link each profile to a
-reference FBX and provenance JSON by relative path and hash. The shared
-`reference_paths.py` resolver is also used by the ComfyUI wrapper. Changed bytes,
-missing entries and unsupported schemas are rejected; an absent manifest uses
-the existing installation paths. Invalid defaults leave Blender's path fields
-empty so the rest of the add-on remains available and a valid explicit reference
-can be selected. See the portable
+path and SHA256; game assets are not included in the extension. Set
+`BDB_SKELETON_REFERENCE`, or pass `manifest_path`, to a JSON manifest.
+`authoring_derivatives` link each profile to a reference FBX and provenance
+JSON by relative path and hash. The shared `reference_paths.py` resolver is
+also used outside Blender. Changed bytes, missing entries, and unsupported
+schemas are rejected. With no manifest, Blender's path fields stay empty so
+the rest of the add-on remains available and a valid explicit reference can
+be selected. See the portable
 [Native Fortnite pipeline skill](../skills/native-fortnite-pipeline/SKILL.md)
 for capture, comparison and runtime test instructions.
 

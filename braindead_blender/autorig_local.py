@@ -1348,9 +1348,8 @@ def _fingertip_skin_clearance(arm, mesh, island, side, mw_arm, mw_mesh):
     Gate signal for the finger-aware handfix branch (batch-6 regression,
     run075-080): on T-pose MITT characters the short canonical finger
     bones end 0.09-0.16m from the wedge skin after the A-pose march —
-    measured across 18 mitt hands (jojo/hana/gary/arnie/amosh/deborah/
-    brick/ron/chopy/billpage/boomboom). Only template-T sources (real
-    digits, run074) show >=0.19m. A fused trellis wedge fragments into
+    measured across 18 mitt hands. Only template-T sources (real
+    digits) show >=0.19m. A fused trellis wedge fragments into
     tiny elongated slivers that fake digit clusters in
     _detect_digit_clusters route 1; this clearance check is the only
     measured signal that separates the two classes."""
@@ -1383,7 +1382,7 @@ def remap_empty_hand_weights(arm: bpy.types.Object,
     mitt) are failed by POLYINTERP_NEAREST in two ways:
       - run041-043 (manny donor): hand groups come back EMPTY, the whole
         wedge rides lowerarm_l/r (dead hands);
-      - run055 (bigbase75 donor): hand groups catch ~5-11 stray palm
+      - one library-donor measurement: hand groups catch ~5-11 stray palm
         verts while the wedge mass is scattered over arbitrary finger
         chains (index_02 swings the whole wedge; thumb drives nothing).
     Both are cured the same way: the whole distal island belongs rigidly
@@ -1399,7 +1398,7 @@ def remap_empty_hand_weights(arm: bpy.types.Object,
     Wrist-boundary strays (verts within 3cm PROXIMAL of the wrist plane
     holding partial hand_<side> weight) are folded into the remap too —
     the transfer leaves them mixed with lowerarm weights and they pinch
-    at the wrist under hand rotation (run061 rico: 2 strays broke the
+    at the wrist under hand rotation (one measured case: 2 strays broke the
     rigid proof at 6.1e-02).
 
     Anatomy veto: if two or more finger chains have their island clusters
@@ -1442,7 +1441,7 @@ def remap_empty_hand_weights(arm: bpy.types.Object,
         strays = []           # partial hand_<side> weights just PROXIMAL of
                               # the wrist plane — transfer leftovers that a
                               # rigid island would otherwise leave pinching
-                              # at the wrist (run061 rico rigid-proof fail)
+                              # at the wrist (measured rigid-proof fail)
         finger_owned = {}   # group name -> [world positions]
         for v in mesh.data.vertices:
             if not v.groups:

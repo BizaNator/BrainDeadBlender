@@ -2,17 +2,17 @@
 BrainDeadBlender — AutoRig panel.
 
 Sidebar UI for "Auto-Rig This Mesh" operator. Exports the active mesh as
-GLB, POSTs a workflow to a ComfyUI server (BrainZ by default — 10.15.0.20),
-polls /history for completion, downloads the rigged FBX, imports it back,
-and (optionally) runs PoseFixer_v1 to retarget the rest pose into UEFN
-A-pose.
+GLB, POSTs a workflow to a ComfyUI server the operator configures, polls
+/history for completion, downloads the rigged FBX, imports it back, and
+(optionally) runs PoseFixer_v1 to retarget the rest pose into UEFN A-pose.
 
 The dispatched workflow uses the BD_AutoRigMIA node from ComfyUI-BrainDead
 which internally chains Make-It-Animatable + BD_MixamoToUEFN. Output FBX
 already has UEFN-Mannequin bone names.
 
-Backend setting points at any ComfyUI server with the BrainDead pack
-installed; defaults to http://10.15.0.20:8188 (BrainZ dev).
+Backend setting points at a local managed environment, a ComfyUI server on
+this machine, or a URL supplied in the panel or BDB_COMFY_URL. No server
+address is built in.
 """
 
 import bpy
@@ -47,22 +47,18 @@ class BD_AutoRigSettings(PropertyGroup):
         items=[
             ("local_managed", "Local (managed venv)",
              "Self-contained: BDB downloads PyTorch + MIA + weights into ~/.cache/braindead_blender/autorig/ on first use. No ComfyUI required."),
-            ("brainz_dev",    "BrainZ Dev (10.15.0.20:8189)",
-             "Dispatch to BrainZ Dev ComfyUI — Make-It-Animatable + UEFN remap"),
-            ("brainz_stable", "BrainZ Stable (10.15.0.20:8188)",
-             "Dispatch to BrainZ Stable ComfyUI"),
             ("local_comfy",   "Local ComfyUI (127.0.0.1:8188)",
              "Dispatch to a ComfyUI you're running on this machine"),
             ("custom",        "Custom URL",
-             "Set comfy_url manually"),
+             "Dispatch to the ComfyUI URL in the panel or BDB_COMFY_URL"),
         ],
         default="local_managed",
     )
 
     comfy_url: StringProperty(
         name="ComfyUI URL",
-        description="Base URL to the ComfyUI server when backend = 'custom'",
-        default="http://10.15.0.20:8189",
+        description="Base URL of a ComfyUI server when backend is Custom. Empty until set. BDB_COMFY_URL fills it when the field is empty",
+        default=os.environ.get("BDB_COMFY_URL", ""),
     )
 
     rigger: EnumProperty(
@@ -122,7 +118,7 @@ class BD_AutoRigSettings(PropertyGroup):
         name="Run PoseFixer After Import",
         description="Automatically retarget the imported skeleton's rest pose "
                      "to canonical UEFN A-pose via PoseFixer_v1",
-        default=False,  # leave manual until verified end-to-end on jojo
+        default=False,
     )
 
     transfer_weights: BoolProperty(
@@ -157,9 +153,10 @@ class BD_AutoRigSettings(PropertyGroup):
         description=(
             "Library .blend containing the canonical SKM_UEFN_Mannequin "
             "donor (armature + mesh). Auto-appended into a 'Source' "
-            "collection when the scene doesn't already have one"
+            "collection when the scene doesn't already have one. "
+            "Empty until set. BDB_DONOR_BLEND is used when this field is empty"
         ),
-        default=r"B:\Brains\Library\parts\skeleton_uefn_bigbase75.blend",
+        default=os.environ.get("BDB_DONOR_BLEND", ""),
         subtype="FILE_PATH",
     )
 
@@ -220,11 +217,11 @@ class BD_AutoRigSettings(PropertyGroup):
         description=(
             "Path to the reference skeleton FBX whose bone rest matrices "
             "will be copied (by name match) onto the Export armature when "
-            "'Set Rest Pose' is clicked. Default points at Epic's Fab "
-            "UEFN_Mannequin FBX in the studio's character pipeline."
+            "'Set Rest Pose' is clicked for the Fab UEFN mannequin or a "
+            "custom reference. Empty until set. BDB_POSE_REFERENCE_FBX is "
+            "used when this field is empty."
         ),
-        default=(r"C:\GameDev\P4\bizanator_Eros_Dev_2540\DCC\Characters"
-                  r"\UEFN_Mannequin\fbx\skm_uefn_mannequin.FBX"),
+        default=os.environ.get("BDB_POSE_REFERENCE_FBX", ""),
         subtype="FILE_PATH",
     )
 
@@ -245,15 +242,24 @@ class BD_AutoRigSettings(PropertyGroup):
     )
 
 
+def _configured_path(value: str, env_name: str) -> str:
+    text = (value or "").strip()
+    if text:
+        return text
+    return (os.environ.get(env_name) or "").strip()
+
+
 def _resolve_comfy_url(settings: BD_AutoRigSettings) -> str:
-    mapping = {
-        "brainz_dev":    "http://10.15.0.20:8189",
-        "brainz_stable": "http://10.15.0.20:8188",
-        "local_comfy":   "http://127.0.0.1:8188",
-    }
-    if settings.backend in mapping:
-        return mapping[settings.backend]
-    return settings.comfy_url
+    if settings.backend == "local_comfy":
+        return "http://127.0.0.1:8188"
+    if settings.backend == "local_managed":
+        return ""
+    url = _configured_path(settings.comfy_url, "BDB_COMFY_URL")
+    if not url:
+        raise ValueError(
+            "ComfyUI URL is not set. Choose Local ComfyUI, or set the URL "
+            "(or BDB_COMFY_URL) before dispatching.")
+    return url
 
 
 # ── ComfyUI dispatch ─────────────────────────────────────────────────────────
@@ -265,7 +271,7 @@ def _build_workflow(uploaded_filename: str, settings: BD_AutoRigSettings,
       2) BD_AutoRigMIA or BD_AutoRigUniRig — run autorig + optional UEFN remap
 
     `uploaded_filename` is the relative name returned by ComfyUI's /upload
-    endpoint (e.g., 'jojo_rhoads_body.glb' or '3d/jojo_rhoads_body.glb')."""
+    endpoint (for example, 'character_body.glb' or '3d/character_body.glb')."""
     if settings.rigger == "mia":
         # apply_predicted: RNA BoolProperty on fresh installs; fall back to
         # the ID-property (settings["apply_predicted"]) so stale installed
@@ -482,10 +488,14 @@ class BD_OT_AutoRigMesh(Operator):
         if settings.backend == "local_managed":
             return self._execute_local(context, settings, ob, glb_path,
                                           tmp_dir, stem)
-        comfy_url = _resolve_comfy_url(settings)
+        try:
+            comfy_url = _resolve_comfy_url(settings)
+        except ValueError as exc:
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
 
         # 1.5) Upload to ComfyUI's input folder so the workflow can reference
-        # it by filename (BrainZ can't see the Windows-side temp dir)
+        # it by filename (the ComfyUI server cannot see this machine's temp dir)
         try:
             uploaded_name = _upload_to_comfy(comfy_url, glb_path)
         except Exception as e:
@@ -834,7 +844,12 @@ def _ensure_source_donor(settings) -> "tuple[bpy.types.Object, bpy.types.Object 
         return donor_arm, donor_mesh
 
     # Append from the library donor blend
-    blend = Path(bpy.path.abspath(settings.donor_blend))
+    raw_blend = _configured_path(settings.donor_blend, "BDB_DONOR_BLEND")
+    if not raw_blend:
+        raise RuntimeError(
+            "Donor blend is not set. Add a UEFN mannequin donor to a Source "
+            "collection, or set Donor Blend (or BDB_DONOR_BLEND) to a local .blend.")
+    blend = Path(bpy.path.abspath(raw_blend))
     if not blend.exists():
         raise RuntimeError(
             f"No Source donor in scene and donor blend not found: {blend}. "
@@ -1252,12 +1267,15 @@ class BD_OT_SetRestPose(Operator):
             ref_arm = src_arms[0]
 
         elif mode in ("A_POSE", "CUSTOM"):
-            # Load reference FBX (or A-pose default), grab its armature
+            # Load the reference FBX the operator configured.
             from pathlib import Path
-            fbx_path = settings.pose_reference_fbx if mode == "CUSTOM" else \
-                       (settings.pose_reference_fbx or
-                        r"C:\GameDev\P4\bizanator_Eros_Dev_2540\DCC\Characters"
-                        r"\UEFN_Mannequin\fbx\skm_uefn_mannequin.FBX")
+            fbx_path = _configured_path(settings.pose_reference_fbx, "BDB_POSE_REFERENCE_FBX")
+            if not fbx_path:
+                self.report({"ERROR"},
+                             "Pose Reference FBX is not set. Choose the Fab "
+                             "UEFN mannequin FBX or another reference skeleton "
+                             "(or set BDB_POSE_REFERENCE_FBX).")
+                return {"CANCELLED"}
             if not Path(fbx_path).exists():
                 self.report({"ERROR"},
                              f"Reference FBX not found: {fbx_path}")
@@ -1662,8 +1680,8 @@ class BD_PT_AutoRig(Panel):
         else:
             col.prop(s, "conform_bone_lengths")
             col.prop(s, "deform_mesh_on_rest_change")
-        if s.target_pose == "CUSTOM":
-            col.prop(s, "pose_reference_fbx", text="FBX")
+        if s.target_pose in ("A_POSE", "CUSTOM"):
+            col.prop(s, "pose_reference_fbx", text="Reference FBX")
         row = col.row(align=True)
         row.scale_y = 1.3
         row.operator(BD_OT_SetRestPose.bl_idname, icon="POSE_HLT")

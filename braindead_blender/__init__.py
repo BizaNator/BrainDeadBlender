@@ -16,12 +16,14 @@ Compatible with Blender 4.2+ extension system.
 bl_info = {
     "name": "BrainDead Blender Tools",
     "author": "BiloxiStudios Inc",
-    "version": (1, 3, 0),
+    "version": (1, 3, 1),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > BrainDead",
     "description": "Mesh processing and character pipeline tools",
     "category": "Mesh",
 }
+
+import os
 
 import bpy
 from bpy.props import (
@@ -832,11 +834,14 @@ class BD_FitEyesSettings(PropertyGroup):
         default="",
         subtype='FILE_PATH',
     )
-    nas_characters_root: StringProperty(
+    characters_root: StringProperty(
         name="Characters folder",
-        description="Root folder under which auto-discovery looks for the "
-                    "character. Default points at the studio NAS share.",
-        default=r"B:\Brains\Characters",
+        description="Optional local folder used to find a character's "
+                    "MediaPipe front JSON at "
+                    "<root>/<Character Name>/images/2d/front/. "
+                    "Leave empty and set the JSON path, or set "
+                    "BDB_CHARACTERS_ROOT.",
+        default=os.environ.get("BDB_CHARACTERS_ROOT", ""),
         subtype='DIR_PATH',
     )
 
@@ -3552,17 +3557,15 @@ class BD_PT_masks(Panel):
 # load each script fresh on execution so iteration on the scripts doesn't
 # require a Blender restart.
 
-import os
 # Pipeline scripts location.
 #
-# This addon is a public/open-source wrapper. The pipeline scripts it drives are
-# studio-specific and not shipped in this repo. Each studio (or fork user) provides
-# their own scripts at one of the locations below.
+# This addon is a public wrapper. The pipeline scripts it drives are not
+# shipped in this repo. Provide them at one of the locations below.
 #
 # Resolution order:
-#   1. STUDIO_PIPELINE_DIR env var (recommended for studios with private pipelines)
-#   2. ../scripts/face_base_pipeline/ relative to this file (drop your own scripts
-#      into the bundled `scripts/face_base_pipeline/` dir of the repo)
+#   1. STUDIO_PIPELINE_DIR env var
+#   2. ../scripts/face_base_pipeline/ relative to this file (place scripts in
+#      the repository `scripts/face_base_pipeline/` directory)
 #
 # If neither location has the expected scripts, the Face Base Pipeline operators
 # will show a friendly error message rather than crashing on import.
@@ -4223,7 +4226,7 @@ def _run_fit_canonical_eyes_from_settings(scene):
 
     # Resolve the front MediaPipe JSON. Priority:
     #   1. Explicit path in BD_FitEyesSettings.front_json_path (file picker)
-    #   2. Auto-discover under <nas_characters_root>/<character_name>/images/2d/front/
+    #   2. Auto-discover under <characters_root>/<character_name>/images/2d/front/
     #   3. Fall back to scanning the blend's project folder
     import glob
 
@@ -4231,11 +4234,13 @@ def _run_fit_canonical_eyes_from_settings(scene):
     if not front_json or not os.path.isfile(front_json):
         fb = getattr(scene, "bd_facebase", None)
         char_name = (fb.project_name if fb else "") or ""
-        nas_root  = bpy.path.abspath(s.nas_characters_root) if s.nas_characters_root else ""
+        characters_root = (s.characters_root or "").strip() or os.environ.get("BDB_CHARACTERS_ROOT", "").strip()
+        if characters_root:
+            characters_root = bpy.path.abspath(characters_root)
         tried_dirs = []
-        # 2a: character folder under NAS root
-        if char_name and nas_root and os.path.isdir(nas_root):
-            char_front_dir = os.path.join(nas_root, char_name, "images", "2d", "front")
+        # 2a: character folder under the characters root
+        if char_name and characters_root and os.path.isdir(characters_root):
+            char_front_dir = os.path.join(characters_root, char_name, "images", "2d", "front")
             tried_dirs.append(char_front_dir)
             if os.path.isdir(char_front_dir):
                 hits = sorted(glob.glob(os.path.join(char_front_dir,
@@ -4525,7 +4530,7 @@ class BD_PT_facebase(Panel):
         sub = box.box()
         sub.label(text="MediaPipe inputs")
         sub.prop(fe, "front_json_path", text="JSON")
-        sub.prop(fe, "nas_characters_root", text="Char root")
+        sub.prop(fe, "characters_root", text="Char root")
         box.prop(fe, "overlap_check")
         box.operator("braindead.facebase_fit_eyes", icon='HIDE_OFF')
 

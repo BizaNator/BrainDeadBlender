@@ -17,7 +17,7 @@ Comprehensive mesh processing and character pipeline tools for Blender stylized 
 </div>
 
 ## 🎯 About BrainDead Blender
-An interanlly used blender extension pack for Biloxi Studios designed to help with character, story, 3d and AI generation for next generation UGC game and TV pipelines. We also have an ComfyUI node pack that uses many of these functions for full automated support in workflows [![ComfyUI_BrainDead](https://github.com/bizanator/comfyui-braindead)]
+An interanlly used blender extension pack for Biloxi Studios designed to help with character, story, 3d and AI generation for next generation UGC game and TV pipelines. We also have an ComfyUI node pack that uses many of these functions for full automated support in workflows [![ComfyUI_BrainDead](https://github.com/BizaNator/ComfyUI-BrainDead)]
 
 ## Requirements
 
@@ -79,13 +79,17 @@ Stable docs for this contract:
 
 **Windows (Run as Administrator):**
 ```cmd
-mklink /D "C:\Users\YOUR_USER\AppData\Roaming\Blender Foundation\Blender\5.0\extensions\user_default\braindead_blender" "A:\Brains\Tools\BrainDeadBlender\braindead_blender"
+mklink /D "C:\Users\YOUR_USER\AppData\Roaming\Blender Foundation\Blender\5.0\extensions\user_default\braindead_blender" "C:\path\to\BrainDeadBlender\braindead_blender"
 ```
 
 **PowerShell (Run as Administrator):**
 ```powershell
-New-Item -ItemType SymbolicLink -Path "C:\Users\YOUR_USER\AppData\Roaming\Blender Foundation\Blender\5.0\extensions\user_default\braindead_blender" -Target "A:\Brains\Tools\BrainDeadBlender\braindead_blender"
+New-Item -ItemType SymbolicLink -Path "C:\Users\YOUR_USER\AppData\Roaming\Blender Foundation\Blender\5.0\extensions\user_default\braindead_blender" -Target "C:\path\to\BrainDeadBlender\braindead_blender"
 ```
+
+## Agents
+
+Read [skills/braindead-blender/SKILL.md](skills/braindead-blender/SKILL.md) before operating this add-on. The same file is packed at `skills/braindead-blender/SKILL.md` inside the extension zip, next to `blender_manifest.toml`, so an installed copy still has it. The release zip does not include this README or `docs/`. Fortnite skeleton rules stay in the **UEFN skeletons** section above and in `docs/`.
 
 ## Usage
 

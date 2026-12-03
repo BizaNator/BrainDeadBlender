@@ -1,24 +1,47 @@
-"""Exercise the existing AutoRig native default, failure path and real export."""
+"""Exercise the existing AutoRig native default, failure path and real export.
+
+Not part of GitHub Actions. Run inside Blender with local fixtures:
+BDB_TEST_CHARACTER_BLEND and BDB_SKELETON_REFERENCE. A missing fixture is not a pass.
+"""
+import os
+import sys
+from pathlib import Path
+
+def _require_file(name):
+    value = os.environ.get(name, '').strip()
+    if not value or not Path(value).is_file():
+        print('NOT RUN: set ' + name + ' to an existing local file. '
+              'This Blender integration test did not execute and is not a pass.',
+              flush=True)
+        raise SystemExit(2)
+    return value
+
+_require_file('BDB_TEST_CHARACTER_BLEND')
+_require_file('BDB_SKELETON_REFERENCE')
+
 import bpy
 import hashlib
 import json
-from pathlib import Path
-import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from braindead_blender import autorig, rig_contract, target_conversion, target_conversion_panel
+from braindead_blender import autorig, native_workflow, rig_contract, target_conversion, target_conversion_panel
 
-bpy.ops.wm.open_mainfile(filepath='/mnt/tank/Studio/Brains/Characters/_base_models/codex_male_v02/COB_Male_Base_v02.blend')
+bpy.ops.wm.open_mainfile(filepath=_require_file('BDB_TEST_CHARACTER_BLEND'))
 autorig.register()
 target_conversion_panel.register()
 panel = bpy.context.scene.bd_target_conversion
 assert panel.profile == 'NATIVE_DEVICE'
 panel.profile = 'FAB_UEFN'
-assert panel.reference_fbx.endswith('skm_uefn_mannequin.FBX') and not panel.reference_contract
+fab_fbx, fab_contract = native_workflow.reference_paths('FAB_UEFN')
+assert panel.reference_fbx == fab_fbx and panel.reference_contract == fab_contract
+assert fab_fbx and Path(bpy.path.abspath(fab_fbx)).is_file() and not fab_contract
 panel.profile = 'NATIVE_DEVICE'
-assert panel.reference_fbx.endswith('CP_Device_Mannequin_named.fbx') and panel.reference_contract
+device_fbx, device_contract = native_workflow.reference_paths('NATIVE_DEVICE')
+assert panel.reference_fbx == device_fbx and panel.reference_contract == device_contract
+assert Path(bpy.path.abspath(device_fbx)).is_file()
+assert Path(bpy.path.abspath(device_contract)).is_file()
 target_conversion_panel.unregister()
 settings = bpy.context.scene.bd_autorig
 assert settings.target_pose == 'NATIVE_DEVICE', settings.target_pose
