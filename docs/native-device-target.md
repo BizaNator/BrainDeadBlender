@@ -14,11 +14,35 @@ Validation: the native AutoRig integration test first failed on the old Fab defa
 
 Runtime Device/NPC shared-animation acceptance remains separate. Archived scripts retain their legacy behavior. ComfyUI-BrainDead now exposes `BD_TargetFortniteSkeleton` to invoke the same completion CLI on a rigged FBX or blend; its full-character default requires all thirty finger weights. The prior autorig node is explicitly labeled Fab and can feed this completion step. No active ComfyUI service was reloaded. The studio skill documents pinned reproduction and the pilot evidence.
 
+## Content Browser: PlayerBasics
+
+In UEFN these assets are under the Content Browser path **All > Fortnite > Characters > PlayerBasics** (`/All/Fortnite/Characters/PlayerBasics`).
+
+| Content Browser name | Asset type |
+|---|---|
+| F Medium Base | Skeletal Mesh |
+| FN Mannequin | Skeletal Mesh |
+| FN Mannequin Skeleton | Skeleton |
+| M Medium Base | Skeletal Mesh |
+| Medium Base Skeleton | Skeleton |
+
+**M Medium Base** is the skeletal mesh. **Medium Base Skeleton** is the skeleton. Open the PlayerBasics asset and read its object path. Do not invent a `/Game` package path for Medium Base Skeleton or `FN_Medium_Base`.
+
+The 88-bone skeleton is the Character device. The 280-bone skeleton is the player skeleton. The paths already recorded for those two skeletons stay the Character device `/Game/Creative/Devices/Mannequin/Meshes/CP_Device_Mannequin_Skeleton` and the player skeleton `/Game/Characters/Player/Male/Male_Avg_Base/Fortnite_M_Avg_Player_Skeleton`. Keep those paths only as already recorded. They are not an object path for Medium Base Skeleton, M Medium Base, or `FN_Medium_Base`.
+
+Compatibility of the 280-bone player skeleton with the 88-bone Character device means the player skeleton keeps the 88-bone chain and adds bones for the player and for facial animation. It does not mean the rest poses can differ. Same names with a different rest pose still need a bake or retarget. The Fab versus Device arm-collapse measurement in [native-device-animation-bake.md](native-device-animation-bake.md) stays.
+
+Never overwrite a Fortnite skeleton asset, and never copy one into the project under Fortnite's asset name. Extra bones are allowed only when every native bone keeps its name, parent, and rest transform. This page does not state a height, pose angles, or a full bone list. It does not prove engine playback.
+
 ## Native Player target
 
 `NATIVE_PLAYER` selects the captured 280 physical Player bones; Device keeps its
-88-entry core. Both appear in **BrainDead > Fortnite Skeleton Target**, and in
-**AutoRig > Rest Pose**. Select the target, load its reference/provenance files,
+88-entry core. That 280-bone capture is the recorded player path in the section
+above. It is not a package path read off the Medium Base Skeleton Content
+Browser tile. Open the PlayerBasics asset and read its object path before
+treating the two as the same object. Device and Player both appear in
+**BrainDead > Fortnite Skeleton Target**, and in **AutoRig > Rest Pose**.
+Select the target, load its reference/provenance files,
 then **Convert Copy to Target** or **Set Rest Pose** on the Export collection.
 Use BrainDead's native FBX export to retain the reference bind fields, including
 the Player's non-unit unweighted physics leaf scale. Ordinary FBX export does

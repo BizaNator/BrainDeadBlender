@@ -30,6 +30,36 @@ Their shared body core agrees. Fab's 88-name mannequin has a different reference
 pose. These are versioned measurements, not permanent engine guarantees. See
 [references/measured-contract.md](references/measured-contract.md).
 
+In the UEFN Content Browser these assets are under **All > Fortnite >
+Characters > PlayerBasics** (`/All/Fortnite/Characters/PlayerBasics`).
+**M Medium Base** is the skeletal mesh. **Medium Base Skeleton** is the
+skeleton. The same folder also shows **F Medium Base** (Skeletal Mesh),
+**FN Mannequin** (Skeletal Mesh), and **FN Mannequin Skeleton** (Skeleton).
+Open the PlayerBasics asset and read its object path. Do not invent a
+`/Game` package path for Medium Base Skeleton or `FN_Medium_Base`. The
+device and player paths already recorded in
+[references/measured-contract.md](references/measured-contract.md) stay as
+captured there. They are not that object path.
+
+The 88-bone skeleton is the Character device. The 280-bone skeleton is the
+player skeleton. Compatibility of the 280-bone player skeleton with the
+88-bone Character device means the player skeleton keeps the 88-bone chain
+and adds bones for the player and for facial animation. It does not mean
+the rest poses can differ. Same names with a different rest pose still need
+a bake or retarget. The Fab versus Device arm-collapse measurement in
+`docs/native-device-animation-bake.md` stays.
+
+Never overwrite a Fortnite skeleton asset, and never copy one into the
+project under Fortnite's asset name. Extra bones are allowed only when
+every native bone keeps its name, parent, and rest transform. These notes
+do not state a height, pose angles, or a full bone list. They do not prove
+engine playback.
+
+Public write-ups of the same rules, for a stable link, are
+[docs/skeleton-contract.md](../../docs/skeleton-contract.md),
+[docs/native-device-target.md](../../docs/native-device-target.md), and
+[docs/native-device-animation-bake.md](../../docs/native-device-animation-bake.md).
+
 Author physical bones only. Preserve the exact native core's names, parents,
 transforms and scale when adding the Player's physical extensions. Virtual bones
 are engine-derived entries; sockets are separately authored attachment metadata.
